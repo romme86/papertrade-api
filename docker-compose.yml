@@ -12,6 +12,7 @@ services:
       PORT: "8787"
     volumes:
       - papertrade-data:/data
+      - /etc/cassandrina-wallet-backup:/run/cassandrina-backup:ro
     # Bind to the VM's Tailscale IP (BIND_ADDRESS) so only the tailnet can
     # reach it. Docker-published ports bypass ufw, so never bind 0.0.0.0.
     ports:

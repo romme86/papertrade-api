@@ -26,5 +26,6 @@ export type AppDeps = {
   // sync is null when CANDLE_SYNC=false; stored candles are still served
   candles: { store: CandleStore; sync: Pick<CandleSync, "status"> | null };
   logger: Logger;
+  walletBackup?: (receipt: unknown) => Promise<{ bundle: string; attestation: string }>;
   now?: () => number;
 };

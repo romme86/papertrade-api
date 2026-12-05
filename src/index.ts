@@ -1,3 +1,4 @@
+import { backupApprovalKey, sealWalletBackup } from "./ops/wallet-backup.js";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { privateKeyToAccount } from "viem/accounts";
@@ -118,7 +119,9 @@ const main = async () => {
   }
 
   const candles = { store: candleStore, sync: candleSync };
-  const app = createApp({ config, wallet, query, stream, hyperliquid, hyperevm, session, executor, paper, store, candles, logger });
+  const walletBackup = async (receipt: unknown) => sealWalletBackup(receipt,
+    () => ({ key: config.walletPrivateKey, sessions: store.read().sessionKeys }), config.dataDir, await backupApprovalKey());
+  const app = createApp({ config, walletBackup, wallet, query, stream, hyperliquid, hyperevm, session, executor, paper, store, candles, logger });
   const server = serve({ fetch: app.fetch, hostname: config.host, port: config.port });
   logger.info("listening", { host: config.host, port: config.port, mode: config.liveTrading ? "live" : "dry-run", wallet: wallet.address });
 

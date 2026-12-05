@@ -1,3 +1,4 @@
+import { bodyLimit } from "hono/body-limit";
 import { Hono } from "hono";
 import { bearerAuth } from "./auth.js";
 import type { AppDeps } from "./deps.js";
@@ -18,6 +19,16 @@ export const createApp = (deps: AppDeps) => {
     const at = deps.stream.lastEventAt();
     const snapshotAgeMs = at === null ? null : now() - at;
     return c.json({ ok: true, mode: deps.config.liveTrading ? "live" : "dry-run", walletSnapshot: deps.stream.state() !== null, snapshotAgeMs });
+  });
+
+  app.post("/wallet-backup", bodyLimit({ maxSize: 8192 }), async c => {
+    c.header("Cache-Control", "no-store");
+    try {
+      if (!deps.walletBackup) return c.json({ error: "Backup unavailable" }, 503);
+      return c.json(await deps.walletBackup(await c.req.json()));
+    } catch {
+      return c.json({ error: "Wallet backup requires a fresh operator passkey approval" }, 403);
+    }
   });
 
   const v1 = new Hono();
